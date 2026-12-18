@@ -233,12 +233,12 @@ export default function LaunchGiveaway() {
 
   return (
     <>
-      <div className="px-4 pt-2">
+      <div className="px-4 pt-2 md:px-8">
         {giveawayOpen ? (
           <button
             type="button"
             onClick={openGiveaway}
-            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(203,10,10,0.28)] transition active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold tracking-wide lg:py-3.5 lg:text-[17px] text-white shadow-[0_4px_14px_rgba(203,10,10,0.28)] transition active:scale-[0.99]"
           >
             <span className="inline-block animate-pulse text-base leading-none">
               ★
@@ -253,7 +253,7 @@ export default function LaunchGiveaway() {
             type="button"
             onClick={openGiveaway}
             aria-disabled="true"
-            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-dashed border-[var(--color-accent)]/50 bg-[var(--color-accent)]/45 px-4 py-2.5 text-sm font-bold tracking-wide text-white/90"
+            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-dashed border-[var(--color-accent)]/50 bg-[var(--color-accent)]/45 px-4 py-2.5 text-sm font-bold tracking-wide lg:py-3.5 lg:text-[17px] text-white/90"
           >
             <svg
               aria-hidden="true"

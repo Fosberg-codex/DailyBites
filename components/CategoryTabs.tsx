@@ -69,10 +69,10 @@ export default function CategoryTabs({ sections }: CategoryTabsProps) {
 
   return (
     <nav
-      className="sticky top-0 z-20 -mx-4 mt-4 bg-[var(--color-page)]/95 px-4 py-3 backdrop-blur-sm"
+      className="sticky top-0 z-20 -mx-4 mt-4 bg-[var(--color-page)]/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:mt-6 md:px-8"
       aria-label="Menu categories"
     >
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:justify-center lg:gap-2.5 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {sections.map((section) => {
           const isActive = section.id === activeId;
 
@@ -84,7 +84,7 @@ export default function CategoryTabs({ sections }: CategoryTabsProps) {
               }}
               type="button"
               onClick={() => scrollToSection(section.id)}
-              className={`shrink-0 rounded-[var(--radius)] px-4 py-2.5 text-sm font-medium transition-colors ${
+              className={`shrink-0 rounded-[var(--radius)] px-4 py-2.5 text-sm font-medium transition-colors lg:px-4 lg:py-3 lg:text-[15px] ${
                 isActive
                   ? "bg-[var(--color-brand)] text-white"
                   : "bg-white text-[var(--color-ink)] shadow-sm"

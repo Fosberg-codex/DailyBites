@@ -41,15 +41,16 @@ export default function MenuHeader() {
 
   return (
     <>
-      <header className="flex items-center justify-between px-4 pt-4 pb-2">
+      <header className="flex items-center justify-between px-4 pt-4 pb-2 md:px-8 md:pt-6 md:pb-4">
         <button
           type="button"
           aria-label="Open about us menu"
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-[var(--radius)] bg-white shadow-sm"
+          className="flex h-10 w-10 items-center justify-center rounded-[var(--radius)] bg-white shadow-sm lg:h-12 lg:w-12"
         >
           <svg
+            className="lg:h-[17px] lg:w-[22px]"
             width="18"
             height="14"
             viewBox="0 0 18 14"
@@ -66,7 +67,7 @@ export default function MenuHeader() {
         </button>
 
         <div className="text-center">
-          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold tracking-[0.22em] text-[var(--color-brand)]">
+          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold tracking-[0.22em] text-[var(--color-brand)] md:text-[15px] lg:text-[20px]">
             DAILYBITES Restaurant
           </p>
         </div>
@@ -74,9 +75,10 @@ export default function MenuHeader() {
         <a
           href="tel:0552412180"
           aria-label="Call us to order"
-          className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius)] bg-white px-2.5 shadow-sm"
+          className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius)] bg-white px-2.5 shadow-sm lg:h-12 lg:gap-2 lg:px-4"
         >
           <svg
+            className="lg:h-5 lg:w-5"
             width="16"
             height="16"
             viewBox="0 0 24 24"
@@ -91,8 +93,9 @@ export default function MenuHeader() {
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[12px] font-semibold text-[var(--color-brand)]">
+          <span className="text-[12px] font-semibold text-[var(--color-brand)] md:text-[13px] lg:text-[15px]">
             Call us
+            <span className="hidden md:inline"> · 0552412180</span>
           </span>
         </a>
       </header>
