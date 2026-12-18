@@ -23,6 +23,7 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
       : (window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ""),
   );
   const [error, setError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -45,18 +46,24 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
     event.preventDefault();
 
     const trimmed = location.trim();
-    if (!trimmed) {
-      setError("Please enter your delivery location.");
-      return;
-    }
-
     const trimmedPhone = phone.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, "");
+
+    const locationMessage = trimmed ? "" : "Please enter your delivery location.";
+    const phoneMessage = !trimmedPhone
+      ? "Please enter your call line."
+      : phoneDigits.length < 9
+        ? "Please enter a valid phone number."
+        : "";
+
+    setError(locationMessage);
+    setPhoneError(phoneMessage);
+    if (locationMessage || phoneMessage) return;
 
     window.localStorage.setItem(LOCATION_STORAGE_KEY, trimmed);
     window.localStorage.setItem(PHONE_STORAGE_KEY, trimmedPhone);
 
-    let message = `Hello DailyBites, I want ${itemLabel}. I am at ${trimmed}.`;
-    if (trimmedPhone) message += ` You can call me on ${trimmedPhone}.`;
+    const message = `Hello DailyBites, I want ${itemLabel}. I am at ${trimmed} and my call line is ${trimmedPhone}.`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
     window.open(url, "_blank", "noopener,noreferrer");
@@ -128,8 +135,7 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
             htmlFor="call-line"
             className="mt-3 block text-[13px] font-bold text-[var(--color-ink)]"
           >
-            Call line{" "}
-            <span className="font-medium text-[var(--color-muted)]">(optional)</span>
+            Call line
           </label>
           <input
             id="call-line"
@@ -137,10 +143,18 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
             inputMode="tel"
             autoComplete="tel"
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              if (phoneError) setPhoneError("");
+            }}
             placeholder="e.g. 024 123 4567"
             className="mt-1.5 w-full rounded-[var(--radius)] border border-[var(--color-line)] bg-white px-3 py-2 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-brand)]"
           />
+          {phoneError && (
+            <p className="mt-1 text-[12px] font-medium text-[var(--color-accent)]">
+              {phoneError}
+            </p>
+          )}
 
           <button
             type="submit"

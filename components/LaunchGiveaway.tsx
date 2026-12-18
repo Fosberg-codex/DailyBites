@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { giveawayPrizes } from "@/lib/giveaway-prizes";
 
+// Ghana is on GMT all year, so 7:30 PM local is 19:30 UTC.
+const GIVEAWAY_OPENS_AT = Date.parse("2026-12-18T19:30:00Z");
+const GIVEAWAY_OPENS_LABEL = "7:30 PM";
 const SPIN_MS = 4200;
 const CLAIM_WINDOW_MS = 3 * 60 * 1000;
 // Shipped to the browser, so anyone who inspects the page source can find it.
@@ -65,6 +68,31 @@ function formatCountdown(ms: number) {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
+function formatTimeLeft(ms: number) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${minutes}:${pad(seconds)}`;
+}
+
+function subscribeClock(onTick: () => void) {
+  const timer = window.setInterval(onTick, 1000);
+  return () => window.clearInterval(timer);
+}
+
+function getClock() {
+  return Math.floor(Date.now() / 1000) * 1000;
+}
+
+// The server can't know the visitor's time, so it always renders the "not open yet" state.
+function getServerClock() {
+  return 0;
+}
+
 export default function LaunchGiveaway() {
   const segmentAngle = 360 / giveawayPrizes.length;
   const [initial] = useState(readInitialState);
@@ -72,7 +100,11 @@ export default function LaunchGiveaway() {
     ? giveawayPrizes.findIndex((prize) => prize.id === initial.saved?.prizeId)
     : null;
 
+  const clock = useSyncExternalStore(subscribeClock, getClock, getServerClock);
+  const giveawayOpen = clock >= GIVEAWAY_OPENS_AT;
+
   const [open, setOpen] = useState(false);
+  const [waitOpen, setWaitOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(
     savedIndex !== null ? 360 - savedIndex * segmentAngle : 0,
@@ -129,10 +161,12 @@ export default function LaunchGiveaway() {
   }, [segmentAngle]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !waitOpen) return;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !spinning) setOpen(false);
+      if (event.key !== "Escape") return;
+      setWaitOpen(false);
+      if (!spinning) setOpen(false);
     }
 
     document.body.style.overflow = "hidden";
@@ -142,7 +176,16 @@ export default function LaunchGiveaway() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, spinning]);
+  }, [open, waitOpen, spinning]);
+
+  function openGiveaway() {
+    if (giveawayOpen) {
+      setWaitOpen(false);
+      setOpen(true);
+    } else {
+      setWaitOpen(true);
+    }
+  }
 
   function closeModal() {
     if (spinning) return;
@@ -150,6 +193,7 @@ export default function LaunchGiveaway() {
   }
 
   function spinWheel() {
+    if (Date.now() < GIVEAWAY_OPENS_AT) return;
     if (spinning || ticket || locked || hasLockCookie() || loadSavedGiveaway()) {
       setLocked(true);
       return;
@@ -190,20 +234,130 @@ export default function LaunchGiveaway() {
   return (
     <>
       <div className="px-4 pt-2">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(203,10,10,0.28)] transition active:scale-[0.99]"
-        >
-          <span className="inline-block animate-pulse text-base leading-none">
-            ★
-          </span>
-          Launch Day Giveaway
-          <span className="inline-block animate-pulse text-base leading-none">
-            ★
-          </span>
-        </button>
+        {giveawayOpen ? (
+          <button
+            type="button"
+            onClick={openGiveaway}
+            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(203,10,10,0.28)] transition active:scale-[0.99]"
+          >
+            <span className="inline-block animate-pulse text-base leading-none">
+              ★
+            </span>
+            Launch Day Giveaway
+            <span className="inline-block animate-pulse text-base leading-none">
+              ★
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openGiveaway}
+            aria-disabled="true"
+            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-dashed border-[var(--color-accent)]/50 bg-[var(--color-accent)]/45 px-4 py-2.5 text-sm font-bold tracking-wide text-white/90"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            Giveaway opens at {GIVEAWAY_OPENS_LABEL}
+          </button>
+        )}
       </div>
+
+      {waitOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 sm:items-center"
+          role="presentation"
+          onClick={() => setWaitOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="giveaway-wait-title"
+            className="relative w-full max-w-md overflow-hidden rounded-[var(--radius)] bg-[var(--color-page)] shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 bg-[var(--color-brand)] px-4 py-3.5 text-white">
+              <div>
+                <p className="text-[10px] font-semibold tracking-[0.2em] text-[var(--color-gold)]">
+                  LAUNCH DAY
+                </p>
+                <h2
+                  id="giveaway-wait-title"
+                  className="font-[family-name:var(--font-display)] text-[28px] leading-tight font-medium"
+                >
+                  {giveawayOpen ? "We're live!" : "Almost time!"}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setWaitOpen(false)}
+                aria-label="Close"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius)] bg-white/15 text-xl leading-none text-white"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="px-4 py-6 text-center">
+              {giveawayOpen ? (
+                <>
+                  <p className="text-[14px] leading-6 text-[var(--color-ink)]">
+                    The DailyBites Launch Day Giveaway is now open. Spin the
+                    wheel and win a prize!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openGiveaway}
+                    className="mt-5 w-full rounded-[var(--radius)] bg-[var(--color-accent)] px-4 py-3 text-sm font-bold tracking-wide text-white"
+                  >
+                    Spin now
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-[14px] leading-6 text-[var(--color-ink)]">
+                    The DailyBites Launch Day Giveaway opens today at{" "}
+                    <strong>{GIVEAWAY_OPENS_LABEL}</strong>. Come back then to
+                    spin the wheel and win free food, drinks, discounts and
+                    more!
+                  </p>
+                  {clock > 0 && (
+                    <>
+                      <p className="mt-5 text-[11px] font-semibold tracking-[0.16em] text-[var(--color-muted)]">
+                        STARTS IN
+                      </p>
+                      <p
+                        className="mt-1 font-sans text-[38px] leading-none font-extrabold tabular-nums text-[var(--color-accent)]"
+                        aria-live="polite"
+                      >
+                        {formatTimeLeft(GIVEAWAY_OPENS_AT - clock)}
+                      </p>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setWaitOpen(false)}
+                    className="mt-5 w-full rounded-[var(--radius)] bg-[var(--color-brand)] px-4 py-3 text-sm font-bold tracking-wide text-white"
+                  >
+                    Got it, browse the menu
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {open && (
         <div
