@@ -4,8 +4,9 @@ export type MenuItem = {
   description: string;
   oldPrice: number;
   price: number;
-  image: string;
+  image?: string;
   imageAlt: string;
+  imageFit?: "cover" | "contain";
 };
 
 export type MenuSection = {
@@ -36,8 +37,38 @@ const images = {
   friesLoaded: img("1893556"),
   wings: img("60616", "fried-chicken-chicken-fried-crunchy-60616.jpeg"),
   wingsSpicy: img("1051399"),
-  soda: img("50593", "coca-cola-cold-drink-soft-drink-coke-50593.jpeg"),
-  juice: img("96974"),
+};
+
+const off = (path: string) =>
+  `https://images.openfoodfacts.org/images/products/${path}`;
+
+const commons = (path: string) =>
+  `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}`;
+
+const drinkImages = {
+  malta: off("500/021/301/9160/front_fr.3.400.jpg"),
+  guinness: commons(
+    "7/7e/Good_day_for_a_guinness_%28Unsplash%29.jpg/500px-Good_day_for_a_guinness_%28Unsplash%29.jpg",
+  ),
+  cokeCan: off("890/176/401/1252/front_en.5.400.jpg"),
+  fanta: commons(
+    "9/9f/HK_soft_drink_%E8%8A%AC%E9%81%94_Fanta_Orange_Flavoured_Soda_n_metal_can_easy_pull_ring_key_October_2024_R12S_01.jpg/500px-HK_soft_drink_%E8%8A%AC%E9%81%94_Fanta_Orange_Flavoured_Soda_n_metal_can_easy_pull_ring_key_October_2024_R12S_01.jpg",
+  ),
+  sprite: commons(
+    "2/29/A_cup_and_can_of_Sprite.jpg/500px-A_cup_and_can_of_Sprite.jpg",
+  ),
+  donSimonSmall: off("841/026/165/3013/front_fr.20.400.jpg"),
+  donSimonBig: off("841/026/165/7820/front_fr.9.400.jpg"),
+  ceres: off("600/124/010/0073/front_fr.8.400.jpg"),
+  welch: off("004/180/020/7503/front_en.20.400.jpg"),
+  kiss: off("477/007/522/1162/front_it.5.400.jpg"),
+  panache: commons("1/1d/Shandy_beer.jpg/500px-Shandy_beer.jpg"),
+  coke300: commons(
+    "1/19/Coca_Cola_Bottle_%2816807422064%29.jpg/500px-Coca_Cola_Bottle_%2816807422064%29.jpg",
+  ),
+  coke500: commons("4/4b/Coca-Cola_Bottle.jpg/500px-Coca-Cola_Bottle.jpg"),
+  mixFruit: off("600/124/020/0667/front_fr.29.400.jpg"),
+  martinellis: off("004/124/402/0102/front_en.10.400.jpg"),
 };
 
 // Crossed-out "was" price shown next to the real price (about 20% higher, rounded up to 5).
@@ -50,7 +81,13 @@ const item = (input: ItemInput): MenuItem => ({
   oldPrice: wasPrice(input.price),
 });
 
-const drink = (id: string, name: string, price: number, isJuice = false) =>
+const drink = (
+  id: string,
+  name: string,
+  price: number,
+  image: string | undefined,
+  isJuice = false,
+) =>
   item({
     id,
     name,
@@ -58,11 +95,22 @@ const drink = (id: string, name: string, price: number, isJuice = false) =>
       ? "Refreshing fruit juice, served chilled."
       : "Ice-cold drink, perfect with any meal.",
     price,
-    image: isJuice ? images.juice : images.soda,
+    image,
     imageAlt: name,
+    imageFit: "contain",
   });
 
-export const menuSections: MenuSection[] = [
+// Sections listed here use a flat GHS markup for the crossed-out price instead of the ~20% default.
+const flatMarkupBySection: Record<string, number> = {
+  "fried-rice": 5,
+  "jollof-rice": 5,
+  noodles: 5,
+  pizza: 10,
+  shawarma: 10,
+  "loaded-fries": 10,
+};
+
+const baseSections: MenuSection[] = [
   {
     id: "fried-rice",
     name: "Fried Rice",
@@ -347,24 +395,37 @@ export const menuSections: MenuSection[] = [
     id: "drinks",
     name: "Drinks",
     items: [
-      drink("dr-spinoff-can", "Spinoff Can", 26),
-      drink("dr-can-malt", "Can Malt", 17),
-      drink("dr-can-malt-short", "Can Malt Short", 15),
-      drink("dr-can-guinness", "Can Guinness", 24.5),
-      drink("dr-can-coke", "Can Coke", 13),
-      drink("dr-can-fanta", "Can Fanta", 13),
-      drink("dr-can-sprite", "Can Sprite", 13),
-      drink("dr-fanmax", "FanMax", 14),
-      drink("dr-don-simon-ss", "Don Simon s/s", 23, true),
-      drink("dr-don-simon-bs", "Don Simon b/s", 38, true),
-      drink("dr-ceres", "Ceres 100%", 47, true),
-      drink("dr-welch", "Welch 100%", 51, true),
-      drink("dr-kiss", "Kiss", 29),
-      drink("dr-panache", "Panache", 16.5),
-      drink("dr-coke-300", "Coke 300ml", 10.8),
-      drink("dr-coke-500", "Coke 500ml", 13),
-      drink("dr-mix-fruit", "Mix Fruit", 19.5, true),
-      drink("dr-martilenis", "Martilenis", 39),
+      drink("dr-spinoff-can", "Spinoff Can", 26, undefined),
+      drink("dr-can-malt", "Can Malt", 17, drinkImages.malta),
+      drink("dr-can-malt-short", "Can Malt Short", 15, drinkImages.malta),
+      drink("dr-can-guinness", "Can Guinness", 24.5, drinkImages.guinness),
+      drink("dr-can-coke", "Can Coke", 13, drinkImages.cokeCan),
+      drink("dr-can-fanta", "Can Fanta", 13, drinkImages.fanta),
+      drink("dr-can-sprite", "Can Sprite", 13, drinkImages.sprite),
+      drink("dr-fanmax", "FanMax", 14, undefined),
+      drink("dr-don-simon-ss", "Don Simon s/s", 23, drinkImages.donSimonSmall, true),
+      drink("dr-don-simon-bs", "Don Simon b/s", 38, drinkImages.donSimonBig, true),
+      drink("dr-ceres", "Ceres 100%", 47, drinkImages.ceres, true),
+      drink("dr-welch", "Welch 100%", 51, drinkImages.welch, true),
+      drink("dr-kiss", "Kiss", 29, drinkImages.kiss),
+      drink("dr-panache", "Panache", 16.5, drinkImages.panache),
+      drink("dr-coke-300", "Coke 300ml", 10.8, drinkImages.coke300),
+      drink("dr-coke-500", "Coke 500ml", 13, drinkImages.coke500),
+      drink("dr-mix-fruit", "Mix Fruit", 19.5, drinkImages.mixFruit, true),
+      drink("dr-martilenis", "Martilenis", 39, drinkImages.martinellis, true),
     ],
   },
 ];
+
+export const menuSections: MenuSection[] = baseSections.map((section) => {
+  const markup = flatMarkupBySection[section.id];
+  if (markup === undefined) return section;
+
+  return {
+    ...section,
+    items: section.items.map((menuItem) => ({
+      ...menuItem,
+      oldPrice: menuItem.price + markup,
+    })),
+  };
+});

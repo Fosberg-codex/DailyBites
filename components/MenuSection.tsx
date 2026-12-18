@@ -17,7 +17,7 @@ export default function MenuSection({ section }: MenuSectionProps) {
 
       <div className="flex flex-col gap-3.5">
         {section.items.map((item) => (
-          <MenuItemCard key={item.id} item={item} />
+          <MenuItemCard key={item.id} item={item} sectionName={section.name} />
         ))}
       </div>
     </section>
