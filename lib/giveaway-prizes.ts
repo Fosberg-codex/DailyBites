@@ -21,7 +21,7 @@ export const giveawayPrizes: GiveawayPrize[] = [
   {
     id: "fries",
     label: "Free Fries",
-    detail: "Score a free Cheese Loaded Fries with any main. Call to claim.",
+    detail: "Score a free Small Loaded Fries with any main. Call to claim.",
     color: "#782922",
   },
   {
@@ -33,7 +33,7 @@ export const giveawayPrizes: GiveawayPrize[] = [
   {
     id: "wings",
     label: "Free Wings",
-    detail: "Win Wings Regular (6pcs) free with your order. Call us to redeem.",
+    detail: "Win Regular Chicken Wings free with your order. Call us to redeem.",
     color: "#29562c",
   },
   {
