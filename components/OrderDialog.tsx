@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const WHATSAPP_NUMBER = "233552412180";
 const LOCATION_STORAGE_KEY = "dailybites-delivery-location";
+const PHONE_STORAGE_KEY = "dailybites-call-line";
 
 type OrderDialogProps = {
   itemLabel: string;
@@ -15,6 +16,11 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
     typeof window === "undefined"
       ? ""
       : (window.localStorage.getItem(LOCATION_STORAGE_KEY) ?? ""),
+  );
+  const [phone, setPhone] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : (window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ""),
   );
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -44,9 +50,13 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
       return;
     }
 
-    window.localStorage.setItem(LOCATION_STORAGE_KEY, trimmed);
+    const trimmedPhone = phone.trim();
 
-    const message = `I am ordering ${itemLabel}. I am at ${trimmed}.`;
+    window.localStorage.setItem(LOCATION_STORAGE_KEY, trimmed);
+    window.localStorage.setItem(PHONE_STORAGE_KEY, trimmedPhone);
+
+    let message = `Hello DailyBites, I want ${itemLabel}. I am at ${trimmed}.`;
+    if (trimmedPhone) message += ` You can call me on ${trimmedPhone}.`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
     window.open(url, "_blank", "noopener,noreferrer");
@@ -113,6 +123,24 @@ export default function OrderDialog({ itemLabel, onClose }: OrderDialogProps) {
               {error}
             </p>
           )}
+
+          <label
+            htmlFor="call-line"
+            className="mt-3 block text-[13px] font-bold text-[var(--color-ink)]"
+          >
+            Call line{" "}
+            <span className="font-medium text-[var(--color-muted)]">(optional)</span>
+          </label>
+          <input
+            id="call-line"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="e.g. 024 123 4567"
+            className="mt-1.5 w-full rounded-[var(--radius)] border border-[var(--color-line)] bg-white px-3 py-2 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-brand)]"
+          />
 
           <button
             type="submit"

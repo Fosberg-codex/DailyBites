@@ -1,45 +1,70 @@
 export type GiveawayPrize = {
   id: string;
   label: string;
+  /** Shown once the counter confirms the ticket. */
   detail: string;
   color: string;
 };
 
 export const giveawayPrizes: GiveawayPrize[] = [
   {
-    id: "drink",
-    label: "Free Drink",
-    detail: "Claim a free soft drink with your next order. Call us to redeem.",
+    id: "coke-300",
+    label: "Coke 300ml",
+    detail: "Please wait a few minutes while we get your free Coke 300ml ready.",
     color: "#29562c",
   },
   {
-    id: "ten-off",
-    label: "10% Off",
-    detail: "Enjoy 10% off your next DailyBites order. Mention this prize when you call.",
+    id: "fried-rice-10-off",
+    label: "GHS 10 Off Fried Rice",
+    detail: "Your GHS 10 discount will be taken off your fried rice order.",
     color: "#cb0a0a",
   },
   {
-    id: "fries",
-    label: "Free Fries",
-    detail: "Score a free Small Loaded Fries with any main. Call to claim.",
-    color: "#782922",
-  },
-  {
-    id: "try-again",
-    label: "Try Again",
-    detail: "So close! Close and spin once more for another shot.",
-    color: "#922423",
-  },
-  {
-    id: "wings",
-    label: "Free Wings",
-    detail: "Win Regular Chicken Wings free with your order. Call us to redeem.",
+    id: "doughnuts",
+    label: "Doughnuts",
+    detail: "Please wait a few minutes while we get your free doughnuts ready.",
     color: "#29562c",
   },
   {
-    id: "fifteen-off",
-    label: "15% Off",
-    detail: "Launch special — 15% off your next meal. Quote this when you call.",
+    id: "jollof-5-off",
+    label: "GHS 5 Off Jollof",
+    detail: "Your GHS 5 discount will be taken off your jollof order.",
+    color: "#782922",
+  },
+  {
+    id: "t-shirt",
+    label: "T-Shirt",
+    detail: "Please wait a few minutes while we get your DailyBites T-shirt.",
+    color: "#29562c",
+  },
+  {
+    id: "burger-10-off",
+    label: "GHS 10 Off Burger",
+    detail: "Your GHS 10 discount will be taken off your burger order.",
+    color: "#cb0a0a",
+  },
+  {
+    id: "burger-small",
+    label: "Burger Small",
+    detail: "Please wait a few minutes while we prepare your free small burger.",
+    color: "#29562c",
+  },
+  {
+    id: "fosman-small-20-off",
+    label: "GHS 20 Off Fosman Pizza Small",
+    detail: "Your GHS 20 discount will be taken off your Fosman All in 1 Pizza (Small).",
+    color: "#782922",
+  },
+  {
+    id: "pizza-slice",
+    label: "Pizza Slice",
+    detail: "Please wait a few minutes while we prepare your free pizza slice.",
+    color: "#29562c",
+  },
+  {
+    id: "burger-small-coke",
+    label: "Burger Small + Coke",
+    detail: "Please wait a few minutes while we prepare your free small burger and Coke.",
     color: "#cb0a0a",
   },
 ];
